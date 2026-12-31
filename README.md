@@ -74,6 +74,7 @@ Both keep the same layout and tabs, so switching phones feels natural.
 ```plaintext
 ├── index.html       # mockup with dark/light toggle
 ├── wireframe.html   # Android and iOS side by side
+├── screenshots
 └── README.md
 ```
 
