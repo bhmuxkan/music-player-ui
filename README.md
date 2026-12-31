@@ -11,7 +11,6 @@
 ![Stage](https://img.shields.io/badge/Stage-Wireframe%20to%20Mockup-FF1493)
  
 *Press play on good design*
-
 ---
 
 Ever noticed how the same app feels a little different on Android and iPhone? This project explores that with one cozy **music player screen**, designed for both. It starts as a simple wireframe, grows into a polished mockup, and looks lovely in dark or light.
