@@ -1,0 +1,643 @@
+
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Experiment 5 – Music Player Wireframe (Android and iOS)</title>
+  <style>
+/* ─── RESET ─────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─── PAGE BACKGROUND ───────────────────────────────── */
+body {
+  background: #f0f0f0;         /* Light grey canvas */
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 20px 60px;
+  min-height: 100vh;
+}
+
+/* ─── PHONE FRAME ───────────────────────────────────── */
+/* Represents the outer phone boundary */
+.phone-frame {
+  width: 320px;
+  border: 3px solid #333;       /* Bold border = phone outline */
+  border-radius: 30px;
+  background: #ffffff;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Phone top notch */
+.notch {
+  width: 100px;
+  height: 16px;
+  background: #333;
+  border-radius: 0 0 12px 12px;
+  margin: 0 auto;
+}
+
+/* ─── WIREFRAME UTILITY CLASSES ─────────────────────── */
+
+/* Grey placeholder box (represents any UI block) */
+.wf-block {
+  background: #e0e0e0;
+  border: 1.5px dashed #999;
+  border-radius: 4px;
+}
+
+/* Label text inside each wireframe block */
+.wf-label {
+  font-size: 11px;
+  color: #666;
+  text-align: center;
+  display: block;
+  padding: 2px 0;
+}
+
+/* Section heading (like "Up Next") */
+.wf-section-title {
+  font-size: 12px;
+  color: #444;
+  font-weight: bold;
+  padding: 8px 20px 4px;
+}
+
+/* Thin divider line */
+.wf-divider {
+  height: 1px;
+  background: #ccc;
+  margin: 8px 20px;
+}
+
+/* ─── STATUS BAR ────────────────────────────────────── */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px 4px;
+  font-size: 10px;
+  color: #888;
+}
+
+/* ─── TOP NAVIGATION ────────────────────────────────── */
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 16px 10px;
+}
+.top-nav .wf-block {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #888;
+}
+.top-nav .nav-title {
+  font-size: 13px;
+  color: #555;
+  font-weight: bold;
+}
+
+/* ─── ALBUM ART ─────────────────────────────────────── */
+.album-art-wrap {
+  padding: 0 20px 14px;
+}
+.album-art {
+  width: 100%;
+  height: 200px;                /* Fixed height placeholder */
+  background: #e0e0e0;
+  border: 2px dashed #aaa;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #999;
+}
+.album-art .art-icon {
+  font-size: 40px;
+  opacity: 0.4;
+}
+.album-art .art-note {
+  font-size: 11px;
+  color: #aaa;
+}
+
+/* ─── SONG INFO ─────────────────────────────────────── */
+.song-info {
+  padding: 0 20px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.song-title-wf {
+  height: 16px;
+  width: 160px;
+  background: #d4d4d4;
+  border-radius: 3px;
+  margin-bottom: 6px;
+}
+.song-artist-wf {
+  height: 11px;
+  width: 110px;
+  background: #e4e4e4;
+  border-radius: 3px;
+}
+.heart-wf {
+  width: 28px;
+  height: 28px;
+  background: #e0e0e0;
+  border: 1.5px dashed #aaa;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #aaa;
+}
+
+/* ─── PROGRESS / SCRUB BAR ──────────────────────────── */
+.progress-section {
+  padding: 0 20px 8px;
+}
+.progress-track {
+  height: 5px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  border: 1px dashed #bbb;
+  position: relative;
+}
+/* The filled/played portion */
+.progress-fill {
+  width: 48%;
+  height: 100%;
+  background: #bbb;
+  border-radius: 3px;
+}
+/* Scrubber dot */
+.scrubber {
+  position: absolute;
+  right: 52%;
+  top: -5px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 2px dashed #888;
+  border-radius: 50%;
+  transform: translateX(50%);
+}
+.time-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 9px;
+  color: #aaa;
+}
+
+/* ─── PLAYBACK CONTROLS ─────────────────────────────── */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 16px 12px;
+}
+/* Small icon buttons (shuffle, repeat) */
+.ctrl-small {
+  width: 32px;
+  height: 28px;
+  background: #e8e8e8;
+  border: 1.5px dashed #aaa;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #999;
+}
+/* Skip buttons */
+.ctrl-skip {
+  width: 38px;
+  height: 34px;
+  background: #e0e0e0;
+  border: 1.5px dashed #aaa;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #888;
+}
+/* Main play/pause button */
+.ctrl-play {
+  width: 54px;
+  height: 54px;
+  background: #d8d8d8;
+  border: 2px dashed #999;
+  border-radius: 50%;             /* Circle shape */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #888;
+}
+
+/* ─── VOLUME SLIDER ─────────────────────────────────── */
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 12px;
+  font-size: 12px;
+  color: #aaa;
+}
+.vol-track {
+  flex: 1;
+  height: 4px;
+  background: #e0e0e0;
+  border: 1px dashed #bbb;
+  border-radius: 2px;
+}
+.vol-fill {
+  width: 70%;
+  height: 100%;
+  background: #ccc;
+  border-radius: 2px;
+}
+
+/* ─── QUEUE ITEMS ───────────────────────────────────── */
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.q-thumb {
+  width: 36px;
+  height: 36px;
+  background: #e4e4e4;
+  border: 1.5px dashed #bbb;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #bbb;
+  flex-shrink: 0;
+}
+.q-text { flex: 1; }
+.q-title-bar {
+  height: 10px;
+  width: 120px;
+  background: #ddd;
+  border-radius: 2px;
+  margin-bottom: 5px;
+}
+.q-artist-bar {
+  height: 8px;
+  width: 80px;
+  background: #ebebeb;
+  border-radius: 2px;
+}
+.q-dur {
+  font-size: 10px;
+  color: #bbb;
+}
+
+/* ─── BOTTOM NAVIGATION ─────────────────────────────── */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  border-top: 2px dashed #ccc;
+  padding: 10px 0 6px;
+  background: #f9f9f9;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.nav-icon-wf {
+  width: 26px;
+  height: 26px;
+  background: #e0e0e0;
+  border: 1px dashed #bbb;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #aaa;
+}
+.nav-label-wf {
+  font-size: 9px;
+  color: #bbb;
+  text-transform: uppercase;
+}
+/* Highlight active nav item */
+.nav-item.active .nav-icon-wf {
+  background: #d0d0d0;
+  border-color: #888;
+  color: #666;
+}
+.nav-item.active .nav-label-wf { color: #666; }
+
+/* Home indicator bar */
+.home-bar {
+  width: 80px;
+  height: 4px;
+  background: #ccc;
+  border-radius: 2px;
+  margin: 4px auto 6px;
+}
+
+/* equal heights, square album art, readable labels */
+.phone-frame { display: flex; flex-direction: column; height: 710px; }
+.bottom-nav { margin-top: auto; }
+.phone-frame > * { flex-shrink: 0; }
+.album-art { height: auto; aspect-ratio: 1; }
+.progress-section { margin-top: 10px; }
+.album-art, .album-art .art-note, .time-labels, .volume-row, .q-dur, .nav-label-wf, .nav-icon-wf { color: #666; }
+.notch { width: 88px; height: 22px; margin-top: 8px; border-radius: 12px; }
+
+/* Material 3 overrides, loaded after wireframe.css */
+.android { border-radius: 24px; font-family: Roboto, Arial, sans-serif; }
+
+.punch-hole {
+  width: 12px;
+  height: 12px;
+  margin: 8px auto 0;
+  border-radius: 50%;
+  background: #333;
+}
+.android .status-bar { padding-top: 2px; }
+
+/* Top app bar: 40px icon buttons */
+.android .top-nav .wf-block {
+  width: 40px !important;    /* beats the inline size in the markup */
+  height: 40px !important;
+}
+
+/* Tonal icon button for "like" */
+.android .heart-wf { width: 40px; height: 40px; }
+
+/* Play is a rounded-square FAB; other controls are round */
+.android .ctrl-play { width: 64px; height: 64px; border-radius: 20px; }
+.android .ctrl-small,
+.android .ctrl-skip { width: 40px; height: 40px; border-radius: 50%; }
+
+/* Navigation bar with pill indicator on the active item */
+.android .bottom-nav { border-top-width: 1.5px; padding: 12px 0; }
+.android .nav-icon-wf {
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  background: transparent;
+  border-color: transparent;
+}
+.android .nav-item.active .nav-icon-wf { background: #d0d0d0; border-color: #888; }
+.android .nav-label-wf { text-transform: none; font-size: 10px; }
+
+.gesture-bar {
+  width: 108px;
+  height: 4px;
+  margin: 6px auto 8px;
+  border-radius: 2px;
+  background: #999;
+}
+
+.stage { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 56px; }
+.stage h2 { font-size: 15px; text-align: center; margin-bottom: 14px; color: #333; }
+
+  
+/* original phone size */
+.phone-frame { height: 584px; }
+.album-art { height: 200px; aspect-ratio: auto; }
+.android .top-nav { padding-bottom: 6px; }
+.android .top-nav .wf-block { width: 32px !important; height: 32px !important; }
+.android .heart-wf { width: 32px; height: 32px; }
+.android .ctrl-play { width: 54px; height: 54px; border-radius: 17px; }
+.android .ctrl-small, .android .ctrl-skip { width: 34px; height: 34px; }
+.android .bottom-nav { padding: 8px 0 6px; }
+.android .album-art-wrap { padding-bottom: 10px; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <section>
+      <h2>Android</h2>
+  <div class="phone-frame android">
+
+    <!-- Punch-hole camera -->
+    <div class="punch-hole"></div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>▾ ▲ ▮ 100%</span>
+    </div>
+
+    <!-- TOP NAV -->
+    <div class="top-nav">
+      <div class="wf-block" style="border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;">☰</div>
+      <span class="nav-title">Now Playing</span>
+      <div class="wf-block" style="border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;">⋮</div>
+    </div>
+
+    <!-- ALBUM ART PLACEHOLDER -->
+    <div class="album-art-wrap">
+      <div class="album-art">
+        <span class="art-icon">🎵</span>
+        <span class="wf-label">Album Art</span>
+        <span class="art-note">[ 280 × 280 image ]</span>
+        <span class="art-note">Tap to flip to lyrics</span>
+      </div>
+    </div>
+
+    <!-- SONG INFO -->
+    <div class="song-info">
+      <div>
+        <div class="song-title-wf"></div>  <!-- Song title bar -->
+        <div class="song-artist-wf"></div> <!-- Artist name bar -->
+      </div>
+      <div class="heart-wf">♡</div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-section" style="margin-top:10px;">
+      <div class="progress-track">
+        <div class="progress-fill"></div>
+        <div class="scrubber"></div>
+      </div>
+      <div class="time-labels">
+        <span>1:32</span>
+        <span>3:14</span>
+      </div>
+    </div>
+
+    <!-- PLAYBACK CONTROLS -->
+    <div class="controls">
+      <!-- Shuffle -->
+      <div class="ctrl-small" title="Shuffle">⇄</div>
+      <!-- Previous -->
+      <div class="ctrl-skip" title="Previous">⏮</div>
+      <!-- Play/Pause (M3 FAB, rounded square) -->
+      <div class="ctrl-play" title="Play / Pause">▶</div>
+      <!-- Next -->
+      <div class="ctrl-skip" title="Next">⏭</div>
+      <!-- Repeat -->
+      <div class="ctrl-small" title="Repeat">↺</div>
+    </div>
+
+    <!-- VOLUME SLIDER -->
+    <div class="volume-row">
+      <span>🔈</span>
+      <div class="vol-track">
+        <div class="vol-fill"></div>
+      </div>
+      <span>🔊</span>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="wf-divider"></div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+      <div class="nav-item active">
+        <div class="nav-icon-wf">♪</div>
+        <span class="nav-label-wf">Home</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon-wf">⌕</div>
+        <span class="nav-label-wf">Search</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon-wf">≡</div>
+        <span class="nav-label-wf">Library</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon-wf">◉</div>
+        <span class="nav-label-wf">Profile</span>
+      </div>
+    </div>
+
+    <!-- Gesture navigation handle -->
+    <div class="gesture-bar"></div>
+
+  </div><!-- end .phone-frame -->
+    </section>
+    <section>
+      <h2>iOS</h2>
+  <div class="phone-frame">
+
+    <!-- Notch -->
+    <div class="notch"></div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>●●● ▊▊▊ 100%</span>
+    </div>
+
+    <!-- TOP NAV -->
+    <div class="top-nav">
+      <div class="wf-block" style="border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;">☰</div>
+      <span class="nav-title">Now Playing</span>
+      <div class="wf-block" style="border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;">⋯</div>
+    </div>
+
+    <!-- ALBUM ART PLACEHOLDER -->
+    <div class="album-art-wrap">
+      <div class="album-art">
+        <span class="art-icon">🎵</span>
+        <span class="wf-label">Album Art</span>
+        <span class="art-note">[ 280 × 280 image ]</span>
+        <span class="art-note">Tap → flip to lyrics</span>
+      </div>
+    </div>
+
+    <!-- SONG INFO -->
+    <div class="song-info">
+      <div>
+        <div class="song-title-wf"></div>  <!-- Song title bar -->
+        <div class="song-artist-wf"></div> <!-- Artist name bar -->
+      </div>
+      <div class="heart-wf">♡</div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-section" style="margin-top:10px;">
+      <div class="progress-track">
+        <div class="progress-fill"></div>
+        <div class="scrubber"></div>
+      </div>
+      <div class="time-labels">
+        <span>1:32</span>
+        <span>3:14</span>
+      </div>
+    </div>
+
+    <!-- PLAYBACK CONTROLS -->
+    <div class="controls">
+      <!-- Shuffle -->
+      <div class="ctrl-small" title="Shuffle">⇄</div>
+      <!-- Previous -->
+      <div class="ctrl-skip" title="Previous">⏮</div>
+      <!-- Play/Pause (main CTA - circle) -->
+      <div class="ctrl-play" title="Play / Pause">▶</div>
+      <!-- Next -->
+      <div class="ctrl-skip" title="Next">⏭</div>
+      <!-- Repeat -->
+      <div class="ctrl-small" title="Repeat">↺</div>
+    </div>
+
+    <!-- VOLUME SLIDER -->
+    <div class="volume-row">
+      <span>🔈</span>
+      <div class="vol-track">
+        <div class="vol-fill"></div>
+      </div>
+      <span>🔊</span>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="wf-divider"></div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+      <div class="nav-item active">
+        <div class="nav-icon-wf">♪</div>
+        <span class="nav-label-wf">Home</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon-wf">⌕</div>
+        <span class="nav-label-wf">Search</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon-wf">≡</div>
+        <span class="nav-label-wf">Library</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon-wf">◉</div>
+        <span class="nav-label-wf">Profile</span>
+      </div>
+    </div>
+
+    <!-- Home indicator -->
+    <div class="home-bar"></div>
+
+  </div><!-- end .phone-frame -->
+    </section>
+  </div>
+</body>
+</html>

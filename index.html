@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Android vs iOS Music Player</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+/* ── THEME TOKENS ─────────────────────────────────────────── */
+:root {
+  --page-bg:        #0b0b12;
+  --page-text:      rgba(255,255,255,0.85);
+  --page-muted:     rgba(255,255,255,0.35);
+  --toggle-bg:      rgba(255,255,255,0.08);
+  --toggle-border:  rgba(255,255,255,0.14);
+  --toggle-active:  rgba(255,255,255,0.18);
+
+  /* shared phone artwork */
+  --art-grad: linear-gradient(145deg,#0a1228 0%,#1e3070 28%,#5a1a88 58%,#a02550 80%,#d04020 100%);
+
+  /* ANDROID dark */
+  --a-bg:           #0f0f18;
+  --a-surface:      #17172a;
+  --a-nav-bg:       #13131f;
+  --a-border:       #252538;
+  --a-shell:        #1e1e32;
+  --a-text1:        rgba(255,255,255,0.95);
+  --a-text2:        rgba(255,255,255,0.42);
+  --a-text3:        rgba(255,255,255,0.28);
+  --a-accent:       #d0bcff;          /* M3 tonal purple */
+  --a-accent-on:    #21005d;
+  --a-accent-dim:   rgba(208,188,255,0.12);
+  --a-track:        rgba(255,255,255,0.13);
+  --a-hole:         #0f0f18;
+  --a-cam:          #1a1a2c;
+  --a-cam-ring:     #252538;
+  --a-gesture:      rgba(255,255,255,0.18);
+
+  /* iOS dark */
+  --i-bg:           #111116;
+  --i-surface:      #1c1c1e;
+  --i-nav-bg:       rgba(17,17,22,0.88);
+  --i-border:       rgba(255,255,255,0.10);
+  --i-shell:        #2c2c2e;
+  --i-text1:        rgba(255,255,255,0.95);
+  --i-text2:        rgba(255,255,255,0.40);
+  --i-text3:        rgba(255,255,255,0.28);
+  --i-accent:       #0a84ff;          /* iOS blue */
+  --i-heart:        #ff375f;          /* iOS red */
+  --i-track:        rgba(255,255,255,0.18);
+  --i-scrub-bg:     #ffffff;
+  --i-scrub-sh:     rgba(0,0,0,0.4);
+  --i-hole-bg:      rgba(255,255,255,0.10);
+  --i-hole-ring:    rgba(255,255,255,0.20);
+  --i-island:       #1c1c1e;
+  --i-home:         rgba(255,255,255,0.22);
+}
+
+/* LIGHT THEME overrides */
+body.light {
+  --page-bg:        #e8e8f0;
+  --page-text:      rgba(0,0,0,0.82);
+  --page-muted:     rgba(0,0,0,0.38);
+  --toggle-bg:      rgba(0,0,0,0.06);
+  --toggle-border:  rgba(0,0,0,0.12);
+  --toggle-active:  rgba(0,0,0,0.12);
+
+  --art-grad: linear-gradient(145deg,#1a0533 0%,#3d1070 28%,#7a1a55 58%,#c43830 80%,#e86030 100%);
+
+  /* ANDROID light */
+  --a-bg:           #fef7ff;
+  --a-surface:      #f3eeff;
+  --a-nav-bg:       #ede8ff;
+  --a-border:       #d0c4f0;
+  --a-shell:        #c8bce8;
+  --a-text1:        #1d0063;
+  --a-text2:        #6b5a94;
+  --a-text3:        #a090c0;
+  --a-accent:       #6750a4;          /* M3 purple light */
+  --a-accent-on:    #ffffff;
+  --a-accent-dim:   rgba(103,80,164,0.12);
+  --a-track:        rgba(103,80,164,0.18);
+  --a-hole:         #fef7ff;
+  --a-cam:          #d0c4f0;
+  --a-cam-ring:     #b8aad8;
+  --a-gesture:      rgba(103,80,164,0.22);
+
+  /* iOS light */
+  --i-bg:           #f2f2f7;
+  --i-surface:      #ffffff;
+  --i-nav-bg:       rgba(242,242,247,0.88);
+  --i-border:       rgba(0,0,0,0.10);
+  --i-shell:        #c8c8cc;
+  --i-text1:        #1c1c1e;
+  --i-text2:        #8e8e93;
+  --i-text3:        #aeaeb2;
+  --i-accent:       #007aff;
+  --i-heart:        #ff2d55;
+  --i-track:        rgba(0,0,0,0.12);
+  --i-scrub-bg:     #ffffff;
+  --i-scrub-sh:     rgba(0,0,0,0.25);
+  --i-hole-bg:      rgba(255,255,255,0.15);
+  --i-hole-ring:    rgba(255,255,255,0.3);
+  --i-island:       #1c1c1e;
+  --i-home:         rgba(0,0,0,0.20);
+}
+
+/* ── PAGE ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+body {
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--page-text);
+  font-family: 'Outfit', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 16px 60px;
+  transition: background 0.35s, color 0.35s;
+}
+
+/* ── HEADER ────────────────────────────────────────────────── */
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.header h1 {
+  font-size: 20px; font-weight: 600;
+  color: var(--page-text);
+  letter-spacing: -0.02em;
+}
+.header p {
+  font-size: 12px; color: var(--page-muted);
+  margin-top: 5px; letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* ── THEME TOGGLE ──────────────────────────────────────────── */
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 36px;
+  background: var(--toggle-bg);
+  border: 1px solid var(--toggle-border);
+  border-radius: 30px;
+  padding: 4px 6px;
+}
+.toggle-btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px; font-weight: 500;
+  padding: 6px 18px;
+  border-radius: 24px;
+  border: none; cursor: pointer;
+  color: var(--page-muted);
+  background: transparent;
+  transition: background 0.2s, color 0.2s;
+}
+.toggle-btn.active {
+  background: var(--toggle-active);
+  color: var(--page-text);
+}
+
+/* ── TWO-PHONE STAGE ───────────────────────────────────────── */
+.stage {
+  display: flex;
+  gap: 48px;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* platform badge */
+.badge {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.11em; text-transform: uppercase;
+  padding: 4px 16px; border-radius: 20px;
+  border: 1px solid;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.badge-a { background: var(--a-accent-dim); color: var(--a-accent); border-color: var(--a-accent-dim); }
+.badge-i { background: rgba(10,132,255,0.1);  color: var(--i-accent); border-color: rgba(10,132,255,0.2); }
+body.light .badge-a { background: rgba(103,80,164,0.1); color: #6750a4; border-color: rgba(103,80,164,0.2); }
+body.light .badge-i { background: rgba(0,122,255,0.08); color: #007aff; border-color: rgba(0,122,255,0.18); }
+
+/* ── PHONE SHELL ───────────────────────────────────────────── */
+.phone {
+  width: 285px;
+  border-radius: 46px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.35s, border-color 0.35s, box-shadow 0.35s;
+}
+
+/* ═══════════════════════════════════════
+   ANDROID PHONE
+═══════════════════════════════════════ */
+.a-phone {
+  background: var(--a-bg);
+  border: 2.5px solid var(--a-border);
+  box-shadow: 0 0 0 1px var(--a-shell), 0 28px 64px rgba(0,0,0,0.55);
+  font-family: 'Sora', sans-serif;
+}
+
+/* punch-hole camera */
+.a-cambar {
+  height: 18px;
+  background: var(--a-bg);
+  display: flex; align-items: center; justify-content: center;
+  padding-top: 6px;
+  transition: background 0.35s;
+}
+.a-cam {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--a-cam); border: 1.5px solid var(--a-cam-ring);
+  transition: background 0.35s, border-color 0.35s;
+}
+
+.a-status {
+  display: flex; justify-content: space-between;
+  padding: 2px 20px 5px;
+  font-size: 9.5px; font-weight: 500;
+  color: var(--a-text2);
+  transition: color 0.35s;
+}
+.a-topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 18px 10px;
+}
+.a-ibtn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--a-accent-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--a-accent); cursor: pointer;
+  transition: background 0.35s, color 0.35s;
+}
+.a-title {
+  font-size: 11px; font-weight: 400;
+  color: var(--a-text2); letter-spacing: 0.11em;
+  text-transform: uppercase;
+  transition: color 0.35s;
+}
+
+/* artwork */
+.a-artwrap { padding: 0 18px 14px; }
+.a-art {
+  width: 100%; aspect-ratio: 1;
+  border-radius: 20px;
+  background: var(--art-grad);
+  position: relative; overflow: hidden;
+  box-shadow: 0 10px 36px rgba(0,0,0,0.45);
+  transition: box-shadow 0.35s;
+}
+.vinyl {
+  position: absolute;
+  width: 66%; height: 66%; border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  background: repeating-radial-gradient(circle at center,
+    transparent 0, transparent 8px,
+    rgba(0,0,0,0.18) 9px, transparent 10px);
+  animation: spin 9s linear infinite;
+}
+@keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.a-hole {
+  position: absolute; width: 12%; height: 12%;
+  border-radius: 50%; background: var(--a-hole);
+  top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 2;
+  transition: background 0.35s;
+}
+.art-label {
+  position: absolute; bottom: 11px; left: 13px;
+  font-size: 9px; color: rgba(255,255,255,0.28);
+  font-style: italic; letter-spacing: 0.04em;
+}
+
+/* song info */
+.a-info {
+  padding: 4px 18px 10px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.a-stitle {
+  font-size: 17px; font-weight: 600;
+  color: var(--a-text1); letter-spacing: -0.02em; line-height: 1.2;
+  transition: color 0.35s;
+}
+.a-sartist {
+  font-size: 11px; font-weight: 300;
+  color: var(--a-text2); margin-top: 4px;
+  transition: color 0.35s;
+}
+/* M3 heart = tonal container circle */
+.a-heart {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--a-accent-dim);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background 0.35s;
+}
+.a-heart svg { width: 16px; height: 16px; fill: var(--a-accent); transition: fill 0.35s; }
+
+/* progress */
+.a-prog { padding: 0 18px 7px; }
+.a-track {
+  height: 4px; background: var(--a-track);
+  border-radius: 2px; position: relative;
+  transition: background 0.35s;
+}
+.a-fill {
+  width: 45%; height: 100%; border-radius: 2px;
+  background: var(--a-accent); position: relative;
+  transition: background 0.35s;
+}
+/* M3 scrubber: no shadow, flat dot, accent color */
+.a-scrub {
+  position: absolute; right: -6px; top: -4px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--a-accent);
+  transition: background 0.35s;
+}
+.a-times {
+  display: flex; justify-content: space-between;
+  margin-top: 5px; font-size: 8.5px;
+  color: var(--a-text3); transition: color 0.35s;
+}
+
+/* playback controls */
+.a-ctrl {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 14px 12px;
+}
+.a-sm {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--a-text3); cursor: pointer;
+  transition: color 0.35s;
+}
+.a-sm.on { color: var(--a-accent); }
+.a-skip {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: var(--a-text1); cursor: pointer;
+  transition: color 0.35s;
+}
+/* ★ ANDROID PLAY = rounded-square FAB */
+.a-fab {
+  width: 60px; height: 60px; border-radius: 20px;
+  background: var(--a-accent);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 18px rgba(208,188,255,0.35);
+  cursor: pointer; transition: background 0.35s, box-shadow 0.35s;
+}
+body.light .a-fab { box-shadow: 0 4px 18px rgba(103,80,164,0.3); }
+.a-fab svg { width: 22px; height: 22px; fill: var(--a-accent-on); transition: fill 0.35s; }
+
+/* volume */
+.a-vol {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 18px 12px;
+}
+.vol-ico { font-size: 11px; color: var(--a-text3); transition: color 0.35s; }
+.a-voltrk { flex: 1; height: 4px; background: var(--a-track); border-radius: 2px; transition: background 0.35s; }
+.a-volfil { width: 62%; height: 100%; background: var(--a-text3); border-radius: 2px; transition: background 0.35s; }
+
+/* bottom nav — Material Navigation Bar with pill indicator */
+.a-nav {
+  display: flex; justify-content: space-around;
+  background: var(--a-nav-bg);
+  border-top: 1px solid var(--a-border);
+  padding: 9px 0 10px;
+  transition: background 0.35s, border-color 0.35s;
+}
+.a-ni { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+.a-pill {
+  padding: 3px 16px 4px; border-radius: 20px;
+  font-size: 15px; color: var(--a-text3);
+  transition: background 0.35s, color 0.35s;
+}
+.a-ni.on .a-pill { background: var(--a-accent-dim); color: var(--a-accent); }
+.a-nlbl {
+  font-size: 8.5px; font-weight: 500;
+  color: var(--a-text3); letter-spacing: 0.03em;
+  transition: color 0.35s;
+}
+.a-ni.on .a-nlbl { color: var(--a-accent); }
+/* gesture bar */
+.a-gest {
+  width: 68px; height: 3px;
+  background: var(--a-gesture); border-radius: 2px;
+  margin: 5px auto 9px; transition: background 0.35s;
+}
+
+/* ═══════════════════════════════════════
+   iOS PHONE
+═══════════════════════════════════════ */
+.i-phone {
+  background: var(--i-bg);
+  border: 2.5px solid var(--i-shell);
+  box-shadow: 0 0 0 1px var(--i-border), 0 28px 64px rgba(0,0,0,0.22);
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Dynamic Island */
+.i-topbar {
+  height: 20px; background: var(--i-bg);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 2px; transition: background 0.35s;
+}
+.i-island {
+  width: 88px; height: 14px;
+  background: var(--i-island); border-radius: 0 0 14px 14px;
+  transition: background 0.35s;
+}
+.i-status {
+  display: flex; justify-content: space-between;
+  padding: 3px 20px 4px;
+  font-size: 9.5px; font-weight: 600;
+  color: var(--i-text1); transition: color 0.35s;
+}
+.i-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 2px 18px 9px;
+}
+.i-ibtn {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--i-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--i-text2); cursor: pointer;
+  transition: background 0.35s, color 0.35s;
+}
+.i-navtit {
+  font-size: 12px; font-weight: 700;
+  color: var(--i-text2); letter-spacing: 0.06em;
+  text-transform: uppercase; transition: color 0.35s;
+}
+
+/* artwork */
+.i-artwrap { padding: 0 20px 16px; }
+.i-art {
+  width: 100%; aspect-ratio: 1;
+  border-radius: 18px;
+  background: var(--art-grad);
+  position: relative; overflow: hidden;
+  box-shadow: 0 14px 48px rgba(0,0,0,0.28), 0 2px 8px rgba(0,0,0,0.14);
+  transition: box-shadow 0.35s;
+}
+.i-hole {
+  position: absolute; width: 11%; height: 11%;
+  border-radius: 50%;
+  background: var(--i-hole-bg); border: 1px solid var(--i-hole-ring);
+  top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 2;
+  transition: background 0.35s, border-color 0.35s;
+}
+
+/* song info */
+.i-info {
+  padding: 4px 20px 10px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.i-stitle {
+  font-size: 20px; font-weight: 700;
+  color: var(--i-text1); letter-spacing: -0.025em; line-height: 1.15;
+  transition: color 0.35s;
+}
+.i-sartist {
+  font-size: 11px; color: var(--i-text2); margin-top: 4px;
+  transition: color 0.35s;
+}
+/* iOS heart = standalone icon, no container, red */
+.i-heart {
+  font-size: 20px; color: var(--i-heart);
+  margin-top: 3px; cursor: pointer;
+  transition: color 0.35s;
+}
+
+/* progress */
+.i-prog { padding: 0 20px 7px; }
+.i-track {
+  height: 3px; background: var(--i-track);
+  border-radius: 2px; position: relative;
+  transition: background 0.35s;
+}
+.i-fill {
+  width: 45%; height: 100%; border-radius: 2px;
+  background: var(--i-text1); position: relative;
+  transition: background 0.35s;
+}
+/* iOS scrubber: white dot with drop shadow */
+.i-scrub {
+  position: absolute; right: -7px; top: -5px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--i-scrub-bg);
+  box-shadow: 0 1px 5px var(--i-scrub-sh);
+  transition: background 0.35s, box-shadow 0.35s;
+}
+.i-times {
+  display: flex; justify-content: space-between;
+  margin-top: 5px; font-size: 8.5px; font-weight: 500;
+  color: var(--i-text3); transition: color 0.35s;
+}
+
+/* playback controls */
+.i-ctrl {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 16px 12px;
+}
+.i-sm {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--i-text3); cursor: pointer;
+  transition: color 0.35s;
+}
+.i-sm.on { color: var(--i-accent); }
+.i-skip {
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--i-text1); cursor: pointer;
+  transition: color 0.35s;
+}
+/* ★ iOS PLAY = large bare icon, NO background shape */
+.i-play {
+  width: 58px; height: 58px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.i-play svg { width: 34px; height: 34px; fill: var(--i-text1); transition: fill 0.35s; }
+
+/* volume */
+.i-vol {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 20px 12px;
+}
+.i-volico { font-size: 11px; color: var(--i-text3); transition: color 0.35s; }
+.i-voltrk { flex: 1; height: 3px; background: var(--i-track); border-radius: 2px; transition: background 0.35s; }
+.i-volfil { width: 62%; height: 100%; background: var(--i-text3); border-radius: 2px; transition: background 0.35s; }
+
+/* iOS Tab Bar */
+.i-tabnav {
+  display: flex; justify-content: space-around;
+  background: var(--i-nav-bg);
+  border-top: 0.5px solid var(--i-border);
+  padding: 10px 0 8px;
+  transition: background 0.35s, border-color 0.35s;
+}
+.i-ni { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+.i-nico { font-size: 20px; color: var(--i-text3); transition: color 0.35s; }
+.i-ni.on .i-nico { color: var(--i-accent); }
+.i-nlbl {
+  font-size: 8px; font-weight: 600;
+  color: var(--i-text3); text-transform: uppercase;
+  letter-spacing: 0.04em; transition: color 0.35s;
+}
+.i-ni.on .i-nlbl { color: var(--i-accent); }
+/* iOS home indicator — thin pill */
+.i-home {
+  width: 76px; height: 4px;
+  background: var(--i-home); border-radius: 2px;
+  margin: 5px auto 8px; transition: background 0.35s;
+}
+
+
+/* ── PREMIUM FINISH ───────────────────────────── */
+body {
+  background:
+    radial-gradient(60% 45% at 30% 35%, rgba(90,60,190,.22), transparent 70%),
+    radial-gradient(50% 45% at 72% 60%, rgba(200,70,90,.16), transparent 70%),
+    var(--page-bg);
+  padding-top: 56px;
+}
+.header h1 { font-size: 34px; font-weight: 300; letter-spacing: -.03em; }
+.header p { font-size: 14px; text-transform: none; letter-spacing: 0; }
+.stage { gap: 72px; }
+.col { gap: 20px; }
+.badge { text-transform: none; letter-spacing: .01em; font-size: 12px; font-weight: 500; }
+
+/* metal frame */
+.phone {
+  width: 300px;
+  border: 5px solid transparent;
+  border-radius: 50px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.3),
+              0 24px 40px -12px rgba(0,0,0,.45), 0 60px 100px -30px rgba(0,0,0,.6);
+}
+.a-phone { background: linear-gradient(var(--a-bg),var(--a-bg)) padding-box,
+  linear-gradient(145deg,#8d8a9c,#2a2934 30%,#3b3a47 70%,#9996a8) border-box; }
+.i-phone { background: linear-gradient(var(--i-bg),var(--i-bg)) padding-box,
+  linear-gradient(145deg,#b8b2a8,#4a4742 30%,#5c5850 70%,#c4beb3) border-box; }
+.a-cambar, .i-topbar { background: transparent; }
+.i-topbar { height: 26px; align-items: center; padding: 6px 0 0; }
+.i-island { width: 82px; height: 21px; border-radius: 14px; background: #000; }
+
+/* artwork: moonlit disc with gloss */
+.a-art, .i-art {
+  border-radius: 22px;
+  box-shadow: 0 22px 40px -16px rgba(150,50,140,.65), inset 0 0 0 1px rgba(255,255,255,.14);
+}
+.a-art::after, .i-art::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(125deg, rgba(255,255,255,.18), transparent 42%);
+}
+.art-label { z-index: 3; font-size: 13px; font-style: normal; color: rgba(255,255,255,.7); left: 18px; bottom: 15px; }
+
+/* type and controls */
+.a-title, .i-navtit { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500; }
+.a-stitle, .i-stitle { font-size: 21px; }
+.a-nlbl, .i-nlbl { text-transform: none; letter-spacing: 0; font-size: 9.5px; }
+.ic { display: block; }
+.a-pill .ic { width: 18px; height: 18px; }
+.a-fab { box-shadow: 0 10px 24px -8px rgba(208,188,255,.6); transition: transform .15s; }
+.a-fab:active, .i-play:active { transform: scale(.94); }
+.toggle-wrap { backdrop-filter: blur(16px); }
+
+@media (prefers-reduced-motion: reduce) { .vinyl { animation: none; } }
+
+/* plain album art: no moon, rings or centre hole */
+.vinyl, .a-hole, .i-hole { display: none; }
+
+/* equal heights and readable secondary text */
+.phone { display: flex; flex-direction: column; height: 632px; }
+.a-nav, .i-tabnav { margin-top: auto; }
+:root { --a-text3: rgba(255,255,255,.62); --i-text3: rgba(255,255,255,.62); --i-text2: rgba(255,255,255,.62); --a-text2: rgba(255,255,255,.66); }
+body.light { --a-text3: #66548f; --a-text2: #5b4a84; --i-text3: #636368; --i-text2: #5f5f64; }
+
+/* light mode: brighter backdrop, softer shadows */
+body.light {
+  background:
+    radial-gradient(70% 55% at 50% 45%, #ffffff, transparent 75%),
+    linear-gradient(180deg, #f7f6fa, #eeedf3);
+}
+body.light .phone {
+  box-shadow: 0 0 0 1px rgba(30,20,60,.14), 0 18px 36px -18px rgba(50,35,90,.22),
+              0 40px 70px -35px rgba(50,35,90,.20);
+}
+body.light .a-art, body.light .i-art { box-shadow: 0 16px 30px -18px rgba(120,40,110,.45); }
+
+/* album art: soft layered waves */
+.a-art::before, .i-art::before {
+  content: ""; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none' fill='white'%3E%3Cpath opacity='.08' d='M0 52C22 36 42 68 66 54S90 36 100 40V100H0Z'/%3E%3Cpath opacity='.09' d='M0 68C20 58 36 82 60 74S86 54 100 60V100H0Z'/%3E%3Cpath opacity='.10' d='M0 84C24 70 46 96 72 86S92 76 100 78V100H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* light mode: silver frames, bright art, clean screens (dark mode untouched) */
+body.light {
+  --art-grad: linear-gradient(160deg,#8fa8ff 0%,#b28cf5 38%,#f08cc0 68%,#ffb38a 100%);
+  --a-bg: #ffffff; --a-nav-bg: #f7f4fc; --a-border: #ebe6f4;
+  --i-bg: #ffffff; --i-nav-bg: #f9f9fb;
+  background: linear-gradient(180deg,#fbfbfd,#eff0f4);
+}
+body.light .a-phone, body.light .i-phone {
+  background: linear-gradient(#fff,#fff) padding-box,
+    linear-gradient(145deg,#f4f4f7,#c4c5cd 30%,#dcdde3 70%,#b9bac3) border-box;
+}
+body.light .phone { box-shadow: 0 0 0 1px #c9cad2, 0 30px 60px -30px rgba(40,45,80,.28); }
+body.light .a-art, body.light .i-art { box-shadow: 0 18px 30px -18px rgba(160,100,210,.6); }
+body.light .art-label { color: #fff; text-shadow: 0 1px 6px rgba(70,30,100,.45); }
+body.light .a-stitle { color: #1c1b22; }
+body.light .a-skip { color: #1c1b22; }
+body.light .a-cam { background: #2b2b33; border-color: #55555f; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Music Player UI Design</h1>
+    <p>Midnight Echo on Android and iOS</p>
+  </div>
+
+  <!-- Theme toggle -->
+  <div class="toggle-wrap">
+    <button class="toggle-btn active" id="btn-dark" onclick="setTheme('dark')">Dark</button>
+    <button class="toggle-btn" id="btn-light" onclick="setTheme('light')">Light</button>
+  </div>
+
+  <div class="stage">
+
+    <!-- ═══════════ ANDROID ═══════════ -->
+    <div class="col">
+      <span class="badge badge-a">Android · Material Design 3</span>
+
+      <div class="phone a-phone">
+        <!-- Punch-hole camera — Android uses hole, not notch -->
+        <div class="a-cambar"><div class="a-cam"></div></div>
+        <div class="a-status"><span>9:41</span><span><svg viewBox="0 0 46 12" width="42" height="11" fill="currentColor" aria-label="Signal and battery"><path d="M0 8h2v4H0zM4 6h2v6H4zM8 3h2v9H8zM12 0h2v12h-2z"/><rect x="21" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="23" y="3" width="15" height="6" rx="1.5"/><path d="M43 4h2v4h-2z"/></svg></span></div>
+        <div class="a-topbar">
+          <div class="a-ibtn"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Menu"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+          <span class="a-title">Now Playing</span>
+          <div class="a-ibtn"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></div>
+        </div>
+        <div class="a-artwrap">
+          <div class="a-art">
+            <div class="vinyl"></div>
+            <div class="a-hole"></div>
+            <span class="art-label">Nocturne</span>
+          </div>
+        </div>
+        <div class="a-info">
+          <div>
+            <div class="a-stitle">Midnight Echo</div>
+            <div class="a-sartist">Lyra Voss &nbsp;·&nbsp; Dark Pop</div>
+          </div>
+          <!-- M3: heart in a tonal circular container -->
+          <div class="a-heart">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+        </div>
+        <div class="a-prog">
+          <div class="a-track">
+            <div class="a-fill"><div class="a-scrub"></div></div>
+          </div>
+          <div class="a-times"><span>1:32</span><span>3:14</span></div>
+        </div>
+        <div class="a-ctrl">
+          <div class="a-sm on"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 19L20 4M16 20h4v-4M4 5l5 5M14 15l6 5"/></svg></div>
+          <div class="a-skip"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></div>
+          <!-- ★ ANDROID: rounded-square FAB, filled accent color -->
+          <div class="a-fab">
+            <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </div>
+          <div class="a-skip"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></div>
+          <div class="a-sm"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg></div>
+        </div>
+        <div class="a-vol">
+          <span class="vol-ico"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></span>
+          <div class="a-voltrk"><div class="a-volfil"></div></div>
+          <span class="vol-ico"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4zM15 8a5 5 0 0 1 0 8v-2a3 3 0 0 0 0-4z"/></svg></span>
+        </div>
+        <!-- Material Navigation Bar: pill indicator on active -->
+        <div class="a-nav">
+          <div class="a-ni on"><div class="a-pill"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></div><span class="a-nlbl">Home</span></div>
+          <div class="a-ni"><div class="a-pill"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></div><span class="a-nlbl">Search</span></div>
+          <div class="a-ni"><div class="a-pill"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg></div><span class="a-nlbl">Library</span></div>
+          <div class="a-ni"><div class="a-pill"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 7 0 0 1 16 0"/></svg></div><span class="a-nlbl">Profile</span></div>
+        </div>
+        <!-- Android gesture navigation bar -->
+        <div class="a-gest"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════ iOS ═══════════ -->
+    <div class="col">
+      <span class="badge badge-i">iOS · Human Interface Guidelines</span>
+
+      <div class="phone i-phone">
+        <!-- Dynamic Island — iPhone 14+ pill notch -->
+        <div class="i-topbar"><div class="i-island"></div></div>
+        <div class="i-status"><span>9:41</span><span><svg viewBox="0 0 46 12" width="42" height="11" fill="currentColor" aria-label="Signal and battery"><path d="M0 8h2v4H0zM4 6h2v6H4zM8 3h2v9H8zM12 0h2v12h-2z"/><rect x="21" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="23" y="3" width="15" height="6" rx="1.5"/><path d="M43 4h2v4h-2z"/></svg></span></div>
+        <div class="i-nav">
+          <div class="i-ibtn"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Menu"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+          <span class="i-navtit">Now Playing</span>
+          <div class="i-ibtn"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></div>
+        </div>
+        <div class="i-artwrap">
+          <div class="i-art">
+            <div class="vinyl"></div>
+            <div class="i-hole"></div>
+            <span class="art-label">Nocturne</span>
+          </div>
+        </div>
+        <div class="i-info">
+          <div>
+            <div class="i-stitle">Midnight Echo</div>
+            <div class="i-sartist">Lyra Voss &nbsp;·&nbsp; Dark Pop</div>
+          </div>
+          <!-- iOS heart: standalone icon, no container, system red -->
+          <div class="i-heart"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 21C5 15 2 12 2 8.5A5.5 5.5 0 0 1 12 5.3 5.5 5.5 0 0 1 22 8.5C22 12 19 15 12 21z"/></svg></div>
+        </div>
+        <div class="i-prog">
+          <div class="i-track">
+            <div class="i-fill"><div class="i-scrub"></div></div>
+          </div>
+          <div class="i-times"><span>1:32</span><span>3:14</span></div>
+        </div>
+        <div class="i-ctrl">
+          <div class="i-sm on"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 19L20 4M16 20h4v-4M4 5l5 5M14 15l6 5"/></svg></div>
+          <div class="i-skip"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></div>
+          <!-- ★ iOS: bare large icon only, NO background shape (deference principle) -->
+          <div class="i-play">
+            <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+          </div>
+          <div class="i-skip"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></div>
+          <div class="i-sm"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/></svg></div>
+        </div>
+        <div class="i-vol">
+          <span class="i-volico"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></span>
+          <div class="i-voltrk"><div class="i-volfil"></div></div>
+          <span class="i-volico"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4zM15 8a5 5 0 0 1 0 8v-2a3 3 0 0 0 0-4z"/></svg></span>
+        </div>
+        <!-- iOS Tab Bar: no pill, just icon + label, blue accent -->
+        <div class="i-tabnav">
+          <div class="i-ni on"><div class="i-nico"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></div><span class="i-nlbl">Home</span></div>
+          <div class="i-ni"><div class="i-nico"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></div><span class="i-nlbl">Search</span></div>
+          <div class="i-ni"><div class="i-nico"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg></div><span class="i-nlbl">Library</span></div>
+          <div class="i-ni"><div class="i-nico"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 7 0 0 1 16 0"/></svg></div><span class="i-nlbl">Profile</span></div>
+        </div>
+        <!-- iOS home indicator: thin pill, no gesture bar -->
+        <div class="i-home"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+function setTheme(t) {
+  document.body.classList.toggle('light', t === 'light');
+  document.getElementById('btn-dark').classList.toggle('active', t === 'dark');
+  document.getElementById('btn-light').classList.toggle('active', t === 'light');
+}
+</script>
+</body>
+</html>
